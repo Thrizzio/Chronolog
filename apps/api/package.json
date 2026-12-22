@@ -7,12 +7,14 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "test": "tsx src/services/timeCalculations.test.ts && tsx src/services/pomodoroService.test.ts",
+    "test:tx-rollback": "tsx src/services/timeBlockService.test.ts",
     "start": "node dist/server.js",
     "db:reset": "tsx src/db/reset.ts",
     "db:push": "tsx src/db/push.ts",
     "db:check": "tsx src/db/check.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:manual": "tsx src/db/applyManualMigration.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

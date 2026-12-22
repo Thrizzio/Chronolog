@@ -9,6 +9,7 @@ import { createSession, getSessionUserId, deleteSession } from "./auth/session.j
 import { getIncompleteTasks, completeTasks, getTaskLists, getTasksFromList } from "./services/google/tasks.js";
 import { listEvents } from "./services/google/calendar.js";
 import { calculateEffectiveBlock, calculateAllocationDurations } from "./services/timeCalculations.js";
+import { persistTimeBlockInTransaction } from "./services/timeBlockService.js";
 import {
   ensurePomodoroTable,
   getCurrentPlan,
@@ -460,32 +461,11 @@ app.post("/log-session", requireAuth, async (request, response) => {
   // ── 4. Persist inside a transaction ───────────────────────────────────────
 
   try {
-    const result = await db.transaction(async (tx) => {
-      // Insert time block
-      const [block] = await tx
-        .insert(timeBlocks)
-        .values({ userId, startTime, endTime })
-        .returning();
-
-      // Insert all allocations
-      const insertedAllocations = await tx
-        .insert(activity_allocations)
-        .values(
-          typedAllocs.map((a) => ({
-            timeBlockId: block.id,
-            activityId: a.activityId,
-            percentage: a.percentage,
-          })),
-        )
-        .returning();
-
-      // Update the user's tracking state to immediately begin the next contiguous block
-      await tx
-        .update(users)
-        .set({ trackingStartedAt: endTime })
-        .where(eq(users.id, userId));
-
-      return { block, insertedAllocations };
+    const result = await persistTimeBlockInTransaction(db, {
+      userId,
+      startTime,
+      endTime,
+      allocations: typedAllocs,
     });
 
     // ── 5. Complete Google Tasks (Secondary) ──────────────────────────────

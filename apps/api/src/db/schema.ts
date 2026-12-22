@@ -41,6 +41,7 @@ export const timeBlocks = pgTable("time_blocks", {
     .references(() => users.id, { onDelete: "cascade" }),
   startTime: timestamp("start_time", { withTimezone: true }).notNull(),
   endTime: timestamp("end_time", { withTimezone: true }).notNull(),
+  note: text("note"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
