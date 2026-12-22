@@ -448,3 +448,9 @@ Building Chronolog involved learning:
 # License
 
 MIT
+
+---
+
+# Architecture & Engineering Notes
+
+- [Transactions, ACID, ORM Trade-offs, and Split Architecture](docs/transactions-acid-orm-tradeoffs.md) — covers `POST /log-session` atomic persistence, rollback test verification, hand-written SQL migration (`apps/api/sql/0001_time_block_integrity_and_note.sql`), Drizzle vs Prisma trade-offs, `generate` vs `push`, and Next.js + Node API split.
